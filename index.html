@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Permainan: Buli atau Bukan?</title>
+    <style>
+        /* Tetapan Asas Halaman */
+        body {
+            font-family: 'Comic Sans MS', 'Arial', sans-serif; /* Font mesra kanak-kanak */
+            background-color: #e0f7fa;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+            overflow: hidden;
+        }
+
+        /* Bekas Utama Permainan */
+        #game-container {
+            width: 90%;
+            max-width: 800px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Skrin Permulaan & Penamat */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        /* Tajuk Besar */
+        h1 {
+            color: #0277bd;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        /* Teks Situasi */
+        #situation-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 30px 0;
+            color: #424242;
+            min-height: 80px;
+        }
+
+        /* Kawasan Butang/Pilihan */
+        .choice-container {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 20px;
+            gap: 20px;
+        }
+
+        .choice-btn {
+            flex: 1;
+            padding: 30px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Gaya untuk KIRI (Buli) */
+        #btn-left {
+            background-color: #ffcdd2; /* Merah lembut */
+            color: #c62828;
+            border: 4px solid #c62828;
+        }
+
+        /* Gaya untuk KANAN (Bukan Buli) */
+        #btn-right {
+            background-color: #c8e6c9; /* Hijau lembut */
+            color: #2e7d32;
+            border: 4px solid #2e7d32;
+        }
+
+        .choice-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .arrow-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        /* Bahagian Maklum Balas (Feedback) */
+        #feedback-area {
+            display: none;
+            margin-top: 20px;
+            background: #fff9c4;
+            padding: 20px;
+            border-radius: 10px;
+            width: 100%;
+            box-sizing: border-box;
+            border: 2px solid #fbc02d;
+        }
+
+        #feedback-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        #feedback-explanation {
+            font-size: 1.2rem;
+        }
+
+        /* Butang Utama (Mula / Seterusnya) */
+        .action-btn {
+            background-color: #0288d1;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+
+        .action-btn:hover {
+            background-color: #01579b;
+        }
+
+        /* Skor */
+        #score-display {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.2rem;
+            background: #eee;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        /* Mesej Akhir */
+        .final-message {
+            font-size: 1.3rem;
+            color: #555;
+            margin-top: 20px;
+            font-style: italic;
+            border-top: 2px dashed #ccc;
+            padding-top: 20px;
+        }
+
+        /* Animasi */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsif untuk Telefon */
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            #situation-text { font-size: 1.4rem; }
+            .choice-container { flex-direction: column; }
+            .choice-btn { padding: 15px; }
+            .arrow-icon { display: none; } /* Sorok ikon besar di telefon untuk jimat ruang */
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="start-screen" class="screen active">
+        <h1>🤔 Buli atau Bukan?</h1>
+        <p style="font-size: 1.2rem; margin-bottom: 30px;">
+            Permainan Condong Kepala!<br><br>
+            Condong ke <strong>KIRI</strong> jika situasi itu <strong>BULI</strong>.<br>
+            Condong ke <strong>KANAN</strong> jika <strong>BUKAN BULI</strong>.
+        </p>
+        <p><em>(Gunakan butang di skrin atau Kekunci Anak Panah Papan Kekunci)</em></p>
+        <button class="action-btn" onclick="startGame()">Mula Main!</button>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <div id="score-display">Skor: 0 / 0</div>
+        
+        <div id="situation-text">Situasi akan muncul di sini...</div>
+
+        <div class="choice-container" id="choices">
+            <button id="btn-left" class="choice-btn" onclick="checkAnswer(true)">
+                <span class="arrow-icon">⬅️</span>
+                <strong>KIRI (BULI)</strong>
+            </button>
+            <button id="btn-right" class="choice-btn" onclick="checkAnswer(false)">
+                <span class="arrow-icon">➡️</span>
+                <strong>KANAN (BUKAN BULI)</strong>
+            </button>
+        </div>
+
+        <div id="feedback-area">
+            <div id="feedback-title"></div>
+            <p id="feedback-explanation"></p>
+            <button class="action-btn" id="next-btn" onclick="nextQuestion()">Seterusnya ➡️</button>
+        </div>
+    </div>
+
+    <div id="end-screen" class="screen">
+        <h1>Tamat Permainan!</h1>
+        <p style="font-size: 1.5rem;">Markah Akhir Anda:</p>
+        <h2 id="final-score" style="font-size: 3rem; color: #0288d1; margin: 10px 0;">0 / 25</h2>
+        
+        <div class="final-message">
+            “Buli bukan perkara biasa. Jadilah rakan yang prihatin dan berani bersuara.”
+        </div>
+        
+        <button class="action-btn" onclick="location.reload()">Main Semula 🔄</button>
+    </div>
+</div>
+
+<script>
+    // --- DATA PERMAINAN (25 SITUASI) ---
+    // isBully: true (Kiri), isBully: false (Kanan)
+    const situations = [
+        { text: "Mengejek nama bapa kawan sehingga dia menangis.", isBully: true, explanation: "Mengejek nama keluarga dengan niat menyakitkan hati adalah buli lisan." },
+        { text: "Terlanggar bahu kawan semasa berlari ke kantin.", isBully: false, explanation: "Ini adalah kemalangan yang tidak disengajakan, bukan buli." },
+        { text: "Menulis komen 'wajah kamu hodoh' di Instagram kawan.", isBully: true, explanation: "Ini adalah buli siber yang bertujuan memalukan orang lain." },
+        { text: "Ketawa bersama-sama tentang lawak jenaka yang lucu.", isBully: false, explanation: "Jika semua orang ketawa dan gembira, ia bukan buli." },
+        { text: "Memulaukan kawan dan tidak benarkan dia duduk sekali.", isBully: true, explanation: "Meminggirkan seseorang dengan sengaja adalah buli sosial." },
+        { text: "Berebut buku di perpustakaan sebab dua-dua nak baca.", isBully: false, explanation: "Ini adalah konflik biasa atau salah faham, bukan penindasan." },
+        { text: "Mengugut akan memukul jika kawan lapor pada cikgu.", isBully: true, explanation: "Ugutan adalah sejenis buli lisan yang serius." },
+        { text: "Memberitahu kawan ada sisa makanan di giginya.", isBully: false, explanation: "Itu tanda prihatin supaya kawan tidak malu nanti." },
+        { text: "Menyebarkan cerita palsu bahawa kawan mencuri.", isBully: true, explanation: "Fitnah untuk merosakkan nama baik orang adalah buli." },
+        { text: "Kalah dalam permainan bola sepak.", isBully: false, explanation: "Kalah dan menang adalah adat permainan, bukan bermaksud dibuli." },
+        { text: "Mencubit lengan kawan dengan kuat dan sakit.", isBully: true, explanation: "Menyakiti tubuh badan orang lain adalah buli fizikal." },
+        { text: "Cikgu menegur kesalahan dalam kerja rumah.", isBully: false, explanation: "Teguran cikgu adalah untuk mengajar, bukan membuli." },
+        { text: "Sengaja 'kick' kawan dari group WhatsApp kelas.", isBully: true, explanation: "Menghalang kawan mendapat maklumat penting adalah buli siber." },
+        { text: "Meniru gaya jalan kawan untuk bahan ketawa.", isBully: true, explanation: "Mengejek fizikal atau gaya orang lain adalah biadab." },
+        { text: "Tertumpahkan air pada lukisan kawan secara tak sengaja.", isBully: false, explanation: "Tiada niat jahat, ia hanyalah kemalangan." },
+        { text: "Memaksa kawan junior membelikan makanan guna duit sendiri.", isBully: true, explanation: "Memeras ugut harta benda atau wang adalah salah." },
+        { text: "Menyorokkan beg sekolah kawan sampai dia panik.", isBully: true, explanation: "Mengambil barang orang untuk menyusahkan mereka adalah buli." },
+        { text: "Tidak bersetuju dengan idea kawan untuk projek.", isBully: false, explanation: "Berbeza pendapat adalah normal dalam perbincangan." },
+        { text: "Mencipta akaun palsu guna nama kawan untuk buat hal pelik.", isBully: true, explanation: "Penyamaran identiti adalah jenayah buli siber." },
+        { text: "Memanggil kawan dengan nama gelaran yang dia suka.", isBully: false, explanation: "Jika kawan suka dan izinkan, ia adalah gurauan mesra." },
+        { text: "Menunjukkan isyarat lucah atau kasar dari jauh.", isBully: true, explanation: "Gangguan seksual atau isyarat biadab adalah buli." },
+        { text: "Tidak diajak ke parti sebab rumah kawan itu kecil.", isBully: false, explanation: "Itu kekangan ruang tuan rumah, bukan niat memulaukan." },
+        { text: "Memerli pakaian kawan yang nampak lama dan lusuh.", isBully: true, explanation: "Menghina status atau penampilan orang lain adalah buli." },
+        { text: "Bergurau tolak-menolak perlahan sambil ketawa.", isBully: false, explanation: "Permainan kasar yang dipersetujui bersama (tetapi perlu hati-hati!)." },
+        { text: "Merosakkan kotak pensel kawan dengan sengaja.", isBully: true, explanation: "Merosakkan harta benda orang lain adalah buli fizikal." }
+    ];
+
+    // --- PEMBOLEH UBAH STATUS PERMAINAN ---
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let isAnswering = false; // Untuk elak tekan banyak kali
+
+    // --- FUNGSI UTAMA ---
+
+    function startGame() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('start-screen').style.display = 'none';
+        
+        document.getElementById('game-screen').style.display = 'flex';
+        document.getElementById('game-screen').classList.add('active');
+        
+        currentQuestionIndex = 0;
+        score = 0;
+        updateScore();
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        isAnswering = true;
+        
+        // Reset Paparan
+        document.getElementById('choices').style.display = 'flex';
+        document.getElementById('feedback-area').style.display = 'none';
+        
+        // Muat Situasi Baru
+        const currentData = situations[currentQuestionIndex];
+        document.getElementById('situation-text').innerText = (currentQuestionIndex + 1) + ". " + currentData.text;
+    }
+
+    function checkAnswer(userSaysBully) {
+        if (!isAnswering) return;
+        isAnswering = false;
+
+        const currentData = situations[currentQuestionIndex];
+        const isActuallyBully = currentData.isBully;
+        
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackArea = document.getElementById('feedback-area');
+        
+        // Logik Semak Jawapan
+        // User pilih KIRI (true) dan jawapan memang BULI (true) -> Betul
+        // User pilih KANAN (false) dan jawapan BUKAN BULI (false) -> Betul
+        if (userSaysBully === isActuallyBully) {
+            score++;
+            feedbackTitle.innerText = "✅ TEPAT SEKALI!";
+            feedbackTitle.style.color = "green";
+            feedbackArea.style.borderColor = "green";
+        } else {
+            feedbackTitle.innerText = "❌ KURANG TEPAT.";
+            feedbackTitle.style.color = "red";
+            feedbackArea.style.borderColor = "red";
+        }
+
+        // Papar Penjelasan
+        document.getElementById('feedback-explanation').innerText = currentData.explanation;
+        
+        // Tukar UI
+        document.getElementById('choices').style.display = 'none';
+        feedbackArea.style.display = 'block';
+        
+        updateScore();
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        
+        if (currentQuestionIndex < situations.length) {
+            loadQuestion();
+        } else {
+            endGame();
+        }
+    }
+
+    function updateScore() {
+        document.getElementById('score-display').innerText = `Skor: ${score} / ${situations.length}`;
+    }
+
+    function endGame() {
+        document.getElementById('game-screen').classList.remove('active');
+        document.getElementById('game-screen').style.display = 'none';
+        
+        document.getElementById('end-screen').style.display = 'flex';
+        document.getElementById('end-screen').classList.add('active');
+        
+        document.getElementById('final-score').innerText = `${score} / ${situations.length}`;
+    }
+
+    // --- EVENT LISTENER UNTUK KEYBOARD (CONDONG KEPALA) ---
+    document.addEventListener('keydown', function(event) {
+        // Hanya berfungsi jika sedang menjawab soalan (bukan di skrin mula/tamat)
+        if (document.getElementById('game-screen').style.display === 'flex' && isAnswering) {
+            if (event.key === "ArrowLeft") {
+                checkAnswer(true); // Kiri = Buli
+            } else if (event.key === "ArrowRight") {
+                checkAnswer(false); // Kanan = Bukan Buli
+            }
+        }
+        
+        // Tekan Enter untuk butang "Seterusnya"
+        if (event.key === "Enter" && !isAnswering && document.getElementById('game-screen').style.display === 'flex') {
+             nextQuestion();
+        }
+    });
+
+</script>
+
+</body>
+</html>
